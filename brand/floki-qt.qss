@@ -14,8 +14,10 @@
  * product 0.16em.
  *
  * Companion sheets, swapped whole (do not cascade them):
- *   brand/floki-qt-light.qss         Acid Arcade Neon — default Light
- *   brand/floki-qt-light-studio.qss  Studio Light — optional quieter preset
+ *   brand/floki-qt-light.qss          Acid Arcade Neon — default Light
+ *   brand/floki-qt-light-studio.qss   Studio Light — optional quieter preset
+ *   brand/floki-qt-monolith-dark.qss  Monolith Dark — optional Swiss preset
+ *   brand/floki-qt-monolith-light.qss Monolith Light — optional Swiss preset
  *
  * Viewport contract: QWidget#viewport stays transparent. The renderer owns
  * image pixels (checker, solid, or gradient). The dead-flat surround is
