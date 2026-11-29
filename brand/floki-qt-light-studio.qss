@@ -3,6 +3,8 @@
  * Quieter paper chrome for the Theme menu. Acid Arcade Neon
  * (brand/floki-qt-light.qss) is the locked default Light theme; load this
  * sheet only when the user picks Studio Light. Do not cascade the sheets.
+ * Optional Swiss presets: brand/floki-qt-monolith-dark.qss and
+ * brand/floki-qt-monolith-light.qss.
  *
  * Hex values live in brand/tokens.json under "qt.themes.lightStudio".
  * Object names match brand/floki-qt.qss. Paint-event limits match that file:

@@ -94,13 +94,15 @@ Chrome A (`#00AAFF` as a focus accent) is reserved in `brand/tokens.json` for a 
 
 ## Qt port — Direction C Final
 
-The Qt stylesheets are a separate, locked port of this chrome (issue #44). They do not replace the egui theme above. Load exactly one sheet with `QApplication::setStyleSheet`. Do not cascade them. Tokens for all three live under `qt` in `brand/tokens.json`; the hexes in the sheets are those literals, repeated because Qt Style Sheets have no custom properties.
+The Qt stylesheets are a separate, locked port of this chrome (issue #44). They do not replace the egui theme above. Load exactly one sheet with `QApplication::setStyleSheet`. Do not cascade them. Tokens for the Direction C sheets and the Monolith presets live under `qt` in `brand/tokens.json`; the hexes in the sheets are those literals, repeated because Qt Style Sheets have no custom properties.
 
 | Sheet | Theme menu | What it is |
 | --- | --- | --- |
 | `brand/floki-qt.qss` | Dark (primary default) | Direction C Final. Canvas `#141518`, panels `#1C1D22`, ink `#E6E9EF`, bone focus `#D8DCE4`. Dead-flat surround `#101114`. Studio-metal vertical gradients on the title, look bar, transport, and status. Recessed wells run `#0C0D10` → `#121318`. Play is `#FF6A1A` → `#E64800`. A 1px NEO-3 hairline sits under the FLOKI mark. Timeline lanes use the muted studio colors in `qt.themes.dark.timelineTracks`. |
 | `brand/floki-qt-light.qss` | Light (default) | Acid Arcade Neon. Paper `#FFFFFF` / `#F4F6FB`, ink `#11131A`, surround `#22242B`. A 2px full-width spectral bar (`#FF5500` → `#38FF4F` → `#00AAFF` → `#FF2D87`) caps the window. Look-bar pills, the OCIO chip, and the fps/cache chips carry neon tints. Play runs `#FF6A1A` → `#FF2D87`. Lanes are `#00B8FF` / `#00E65A` / `#FF6B00` / `#D92BFF`. |
 | `brand/floki-qt-light-studio.qss` | Studio Light (optional) | The quieter paper preset. `#FFFFFF` / `#F3F4F6`, ink `#141518`, surround `#2B2D33`. Same play disc as Dark. Lanes are desaturated studio tints. No full-width spectral bar. |
+| `brand/floki-qt-monolith-dark.qss` | Monolith Dark (optional) | Swiss brutalist charcoal. See below. Not the primary default. |
+| `brand/floki-qt-monolith-light.qss` | Monolith Light (optional) | Swiss brutalist chalk. See below. Acid Arcade Neon stays the default light theme. |
 
 `QWidget#viewport` stays transparent in every sheet. The surround color belongs on `QWidget#viewportSurround`. HUD, A/B badges, the wipe handle, annotation notes, and the contact sheet stay on the dark plate, including in both light themes, because they sit on the picture.
 
@@ -108,7 +110,32 @@ Timeline lanes are 22px, `border-radius: 0`, edge to edge, with no label inside 
 
 QSS cannot paint a drop shadow, an outer glow, or a hatch. Each sheet says which of those are a `paintEvent` (or a `QGraphicsDropShadowEffect`): the play halo, the cache-proxy hatch (`-45°`, 3px on / 3px off), the missing-frame dash, and the playhead triangle. Load `brand/fonts/*.ttf` through `QFontDatabase` before the sheet. There is no `@font-face` in QSS.
 
-The old `#paperCanvas` / `#paperPanel` object names still resolve. On the neon sheet they take the neon paper; on the studio sheet they take Studio Light. Dark no longer carries a second theme inside the same file.
+The old `#paperCanvas` / `#paperPanel` object names still resolve. On the neon sheet they take the neon paper; on the studio sheet they take Studio Light. Dark no longer carries a second theme inside the same file. Monolith Dark maps those names to charcoal. Monolith Light maps them to chalk.
+
+### Monolith
+
+Optional Swiss brutalist skins for the same Direction C widgets. They do not replace Dark, Acid Arcade Neon, or Studio Light, and they do not change the egui theme.
+
+| | Monolith Dark | Monolith Light |
+| --- | --- | --- |
+| Token | `qt.themes.monolith-dark` | `qt.themes.monolith-light` |
+| Canvas | `#0E0F12` | `#F2F0EA` |
+| Ink | `#EFECE4` | `#0E0E10` |
+| Rules | thin `#2C2E35`, key `#E6E4DD` | `#0E0E10` |
+| Plate and surround | `#08090B` | `#111113` |
+| When to use | A review skin when the chrome should read as a charcoal specimen sheet. Direction C Final stays the primary dark default. | The chalk companion for the same review surface. Acid Arcade Neon stays the default light theme. |
+
+Vermilion `#FF3B00` is the only chromatic accent: the play control, the active layer rail, critical and flag marks, the playhead, and primary buttons. Logo blue `#00AAFF` / `#0099E6` is not an accent.
+
+Text on a vermilion fill is dark ink. `#0E0F12` on `#FF3B00` is 5.36:1. `#0E0E10` on `#FF3B00` is 5.40:1. White on `#FF3B00` is 3.57:1, and chalk `#F2F0EA` on `#FF3B00` is 3.14:1. Those pairs are not used.
+
+Small text meets 4.5:1. `#FF3B00` on charcoal is 5.36:1, so a short flag word on Monolith Dark can stay vermilion. `#FF3B00` on chalk is 3.14:1, so Monolith Light uses `#C42D00` (4.95:1 on `#F2F0EA`) for small vermilion text. `#C42D00` is not a fill: dark ink on it is 3.40:1. A pressed fill steps to `#F03A00`, which still holds the dark ink (4.85:1 on `#0E0F12`, 4.88:1 on `#0E0E10`). Secondary type is `#A9A69E` on charcoal (7.88:1) and `#5A5A60` on chalk (6.01:1).
+
+Selected controls are a solid block with the opposite ink: bone `#EFECE4` with `#0E0F12`, or jet `#0E0E10` with `#F2F0EA`. That is the A/B toggle, the active tab, the selected pass, a selected menu row, and the selected layer. The layer rail on that row stays vermilion.
+
+Corners are 0px. Structure is a 1px rule. There is no gradient and no glow. Lanes stay 22px, edge to edge, with no label in the bar. Fills are warm grey and slate. On dark: `#8E8B84`, `#4A4E58`, `#5E5C58`, `#6E6A64`. On light: `#0E0E10`, `#6B7078`, `#373737`, `#5E5C58`. Vermilion inside a lane is a flag span painted over that fill. Volume and the cache hatch use the same paint event as the other presets, −45°, 3px on / 3px off. The specimens are set in Inter Tight and Inter. These sheets name IBM Plex Sans and IBM Plex Mono, the faces already in `brand/fonts/`. No font files are added.
+
+HUD, annotation notes, and the contact sheet stay on the dark plate in both presets. On Monolith Light that plate is `#111113` with `#F2F0EA` type.
 
 ### Viewport contract
 
@@ -116,10 +143,10 @@ The viewing room stays neutral so OCIO output is the only color on screen.
 
 * The viewport backdrop stays the linear 0.10 / 0.20 checker, or the user's own solid or gradient. Do not tint it, and do not replace it with canvas `#141518`.
 * Do not grade, overlay, or recolor rendered image pixels.
-* Timeline cache greens stay `#346848` (proxy / beauty) and `#40A860` (full) in the egui theme, the dark Qt sheet, and Studio Light. Acid Arcade Neon uses the arcade pair on `qt.themes.lightNeon.cache`.
-* Missing-frame holes stay `#CE5C3C`.
-* Decode-warning amber stays `#FFC864`.
-* Channel readouts stay `#FF5050` / `#50FF50` / `#6496FF` on dark surfaces. Both light Qt sheets use the paper-safe set on `qt.themes.*.readout` so the status line stays legible.
+* Timeline cache greens stay `#346848` (proxy / beauty) and `#40A860` (full) in the egui theme, the dark Qt sheet, and Studio Light. Acid Arcade Neon uses the arcade pair on `qt.themes.lightNeon.cache`. Monolith uses the bone or jet hatch on `qt.themes.monolith-dark.cache` and `qt.themes.monolith-light.cache`.
+* Missing-frame holes stay `#CE5C3C` on the egui theme and the Direction C sheets. Monolith paints that tick in `#FF3B00`.
+* Decode-warning amber stays `#FFC864` on the egui theme and the Direction C sheets. A Monolith warning word uses the small-text vermilion: `#FF3B00` on charcoal, `#C42D00` on chalk.
+* Channel readouts stay `#FF5050` / `#50FF50` / `#6496FF` on dark surfaces. Both light Qt sheets use the paper-safe set on `qt.themes.*.readout` so the status line stays legible. Monolith readouts are neutral ink. The letter carries the channel.
 
 Brand color lives in the icon, the About mark, and the docs. It does not live in the viewport.
 
@@ -136,4 +163,4 @@ Brand color lives in the icon, the About mark, and the docs. It does not live in
 * Don't recolor a plane, swap their order, or substitute yellow, amber, or Nuke gold.
 * Don't set small body text in the neon inks.
 * Don't paint brand orange, green, or blue onto the egui panels, focus rings, or the viewport image. The Qt sheets under "Qt port" are the locked exception, and they still leave the rendered pixels alone.
-* Don't retint the functional timeline, warning, or readout colors to "match the brand."
+* Don't retint the functional timeline, warning, or readout colors to "match the brand." Monolith is the documented exception: cache and readouts go neutral, and a missing frame uses vermilion, so that skin has one chromatic accent. The egui theme and the other three Qt sheets keep the functional colors.

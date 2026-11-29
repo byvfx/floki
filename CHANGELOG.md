@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Monolith Qt presets.** Optional Swiss brutalist skins for the Direction C widget set: `brand/floki-qt-monolith-dark.qss` (charcoal `#0E0F12`, bone `#EFECE4`, plate `#08090B`) and `brand/floki-qt-monolith-light.qss` (chalk `#F2F0EA`, jet `#0E0E10`, plate `#111113`). Vermilion `#FF3B00` is the only chromatic accent, and text on it is dark ink. Small vermilion text on the chalk paper uses `#C42D00`. Both are tokenised as `monolith-dark` and `monolith-light` under `qt` in `brand/tokens.json`. Direction C Final, Acid Arcade Neon, and Studio Light stay the defaults. The shipping egui theme is unchanged.
 - **Direction C Final Qt stylesheets.** `brand/floki-qt.qss` is the locked dark chrome for the Qt port. Light defaults to Acid Arcade Neon (`brand/floki-qt-light.qss`); Studio Light is the quieter optional preset (`brand/floki-qt-light-studio.qss`). The three themes, timeline lanes, and secondary surfaces are tokenised under `qt` in `brand/tokens.json`. The shipping egui theme is unchanged.
 - **Brand kit, window icon, and neutral studio chrome.** The Parallax mark
   (NEO-3 Acid Arcade) ships under `brand/`, as the obsidian dock and window

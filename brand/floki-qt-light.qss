@@ -1,7 +1,9 @@
 /* Floki — Direction C Final, locked default Light stylesheet.
  *
  * Acid Arcade Neon. Apply this whole sheet when the Theme menu is Light.
- * Do not cascade it on the dark sheet. Hex values live in
+ * Do not cascade it on the dark sheet. Optional Swiss presets are
+ * brand/floki-qt-monolith-dark.qss and brand/floki-qt-monolith-light.qss.
+ * Hex values live in
  * brand/tokens.json under "qt.themes.lightNeon".
  *
  * Same object names, properties, font loading, and paint-event limits as
