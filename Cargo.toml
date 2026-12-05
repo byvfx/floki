@@ -1,6 +1,6 @@
 [package]
 name = "floki"
-version = "1.13.3"
+version = "1.14.0"
 edition = "2024"
 description = "Inspect, compare, and play multi-layer image sequences with color-accurate OCIO viewing."
 homepage = "https://byvfx.github.io/floki/"
