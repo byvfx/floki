@@ -84,7 +84,7 @@ criterion = "0.8"       # statistical benchmark harness (benches/)
 # drop position, so we read the OS cursor directly (see `global_cursor_pos_px`
 # in src/app.rs). Versions match what's already resolved in Cargo.lock.
 [target.'cfg(target_os = "windows")'.dependencies]
-windows = { version = "0.62", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging"] }
+windows = { version = "0.101", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 core-graphics = "0.23"
