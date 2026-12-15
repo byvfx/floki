@@ -354,4 +354,185 @@ mod tests {
             assert_eq!(g, b);
         }
     }
+
+    fn qss_code(sheet: &str) -> String {
+        let mut code = String::new();
+        let mut chars = sheet.chars().peekable();
+        while let Some(c) = chars.next() {
+            if c == '/' && chars.peek() == Some(&'*') {
+                chars.next();
+                while let Some(d) = chars.next() {
+                    if d == '*' && chars.peek() == Some(&'/') {
+                        chars.next();
+                        break;
+                    }
+                }
+            } else {
+                code.push(c);
+            }
+        }
+        code
+    }
+
+    #[test]
+    fn qt_direction_c_sheets_match_the_token_block() {
+        let tokens = include_str!("../brand/tokens.json");
+        for needle in [
+            "\"qt\"",
+            "floki-qt.qss",
+            "floki-qt-light.qss",
+            "floki-qt-light-studio.qss",
+            "floki-qt-monolith-dark.qss",
+            "floki-qt-monolith-light.qss",
+            "lightNeon",
+            "lightStudio",
+            "monolith-dark",
+            "monolith-light",
+            "#0E0F12",
+            "#F2F0EA",
+            "#FF3B00",
+            "#C42D00",
+            "#08090B",
+            "#111113",
+            "timelineTracks",
+            "surfaces",
+            "#101114",
+            "#22242B",
+            "#2B2D33",
+            "#FF6A1A",
+            "#E64800",
+            "#FF2D87",
+            "#00B8FF",
+            "#00E65A",
+            "#FF6B00",
+            "#D92BFF",
+        ] {
+            assert!(tokens.contains(needle), "{needle} missing from tokens.json");
+        }
+
+        let dark = include_str!("../brand/floki-qt.qss");
+        let neon = include_str!("../brand/floki-qt-light.qss");
+        let studio = include_str!("../brand/floki-qt-light-studio.qss");
+        let monolith_dark = include_str!("../brand/floki-qt-monolith-dark.qss");
+        let monolith_light = include_str!("../brand/floki-qt-monolith-light.qss");
+        for (name, sheet) in [
+            ("dark", dark),
+            ("neon", neon),
+            ("studio", studio),
+            ("monolith-dark", monolith_dark),
+            ("monolith-light", monolith_light),
+        ] {
+            let code = qss_code(sheet);
+            assert_eq!(
+                code.matches('{').count(),
+                code.matches('}').count(),
+                "{name} braces do not balance"
+            );
+            for banned in [
+                "box-shadow",
+                "backdrop-filter",
+                "var(",
+                "calc(",
+                "@font-face",
+                "outline:",
+            ] {
+                assert!(!code.contains(banned), "{name} still has {banned}");
+            }
+            for selector in [
+                "QPushButton#playButton",
+                "QPushButton[role=\"play\"]",
+                "QWidget#viewportSurround",
+                "QWidget#viewport",
+                "QWidget#trackLane[pass=\"beauty\"]",
+                "QWidget#trackLane[pass=\"diffuse\"]",
+                "QWidget#trackLane[pass=\"spec\"]",
+                "QWidget#trackLane[pass=\"volume\"]",
+                "QWidget[surface=\"well\"]",
+                "QFrame#annotateToolbar",
+                "QFrame#sheetTile",
+                "QDialog#settingsDialog",
+                "QDialog#aboutDialog",
+                "QWidget#layerRow[selected=\"true\"]",
+                "QFrame#spectralTopBar",
+                "QListView#layerList",
+                "QTreeView#layerList",
+                "QSlider#strokeWidth",
+                "QProgressBar#opacityBar",
+                "QTabBar#dockTabs",
+                "QScrollBar:vertical",
+            ] {
+                assert!(sheet.contains(selector), "{name} missing {selector}");
+            }
+        }
+        assert!(dark.contains("#101114"));
+        assert!(dark.contains("#FF6A1A"));
+        assert!(dark.contains("#2D5270"));
+        assert!(dark.contains("background: transparent"));
+        assert!(neon.contains("#22242B"));
+        assert!(neon.contains("#FF2D87"));
+        assert!(neon.contains("#00B8FF"));
+        assert!(studio.contains("#2B2D33"));
+        assert!(studio.contains("#4E7A98"));
+        assert!(studio.contains("#F3F4F6"));
+        assert_monolith_sheet("monolith-dark", monolith_dark);
+        assert_monolith_sheet("monolith-light", monolith_light);
+        let dark_code = qss_code(monolith_dark);
+        let light_code = qss_code(monolith_light);
+        assert!(dark_code.contains("#0E0F12"));
+        assert!(dark_code.contains("#08090B"));
+        assert!(dark_code.contains("#EFECE4"));
+        assert!(dark_code.contains("#2C2E35"));
+        assert!(dark_code.contains("#E6E4DD"));
+        assert!(dark_code.contains("color: #0E0F12"));
+        assert!(
+            !dark_code.contains("#C42D00"),
+            "deepened paper ink does not belong on charcoal"
+        );
+        assert!(light_code.contains("#F2F0EA"));
+        assert!(light_code.contains("#111113"));
+        assert!(light_code.contains("#0E0E10"));
+        assert!(light_code.contains("color: #C42D00"));
+        assert!(light_code.contains("color: #0E0E10"));
+        let vermilion_text = light_code.lines().filter(|line| {
+            let trimmed = line.trim();
+            trimmed.starts_with("color:") && trimmed.contains("#FF3B00")
+        });
+        assert_eq!(
+            vermilion_text.count(),
+            1,
+            "small vermilion text on paper must use #C42D00; #FF3B00 text is the dark-plate tag only"
+        );
+    }
+
+    fn assert_monolith_sheet(name: &str, sheet: &str) {
+        let code = qss_code(sheet);
+        for banned in [
+            "qlineargradient",
+            "box-shadow",
+            "#00AAFF",
+            "#0099E6",
+            "#38FF4F",
+            "#FF5500",
+            "#FF6A1A",
+            "color: #FFFFFF",
+            "color: #fff",
+        ] {
+            assert!(!code.contains(banned), "{name} still has {banned}");
+        }
+        let mut start = 0;
+        while let Some(rel) = code[start..].find("border-radius:") {
+            let idx = start + rel;
+            let after = code[idx + "border-radius:".len()..].trim_start();
+            assert!(
+                after.starts_with("0px") || after.starts_with("0;") || after.starts_with("0 "),
+                "{name} has a rounded corner"
+            );
+            start = idx + "border-radius:".len();
+        }
+        assert!(code.contains("background: transparent"), "{name}");
+        assert!(code.contains("min-height: 22px"), "{name}");
+        assert!(code.contains("max-height: 22px"), "{name}");
+        assert!(sheet.contains("QLabel[critical=\"true\"]"), "{name}");
+        assert!(code.contains("#FF3B00"), "{name}");
+    }
 }
