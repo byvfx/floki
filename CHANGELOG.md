@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.14.0] - 2026-12-05
+
+### Added
+- **Monolith Qt presets.** Optional Swiss brutalist skins for the Direction C widget set: `brand/floki-qt-monolith-dark.qss` (charcoal `#0E0F12`, bone `#EFECE4`, plate `#08090B`) and `brand/floki-qt-monolith-light.qss` (chalk `#F2F0EA`, jet `#0E0E10`, plate `#111113`). Vermilion `#FF3B00` is the only chromatic accent, and text on it is dark ink. Small vermilion text on the chalk paper uses `#C42D00`. Both are tokenised as `monolith-dark` and `monolith-light` under `qt` in `brand/tokens.json`. Direction C Final, Acid Arcade Neon, and Studio Light stay the defaults. The shipping egui theme is unchanged.
+- **Direction C Final Qt stylesheets.** `brand/floki-qt.qss` is the locked dark chrome for the Qt port. Light defaults to Acid Arcade Neon (`brand/floki-qt-light.qss`); Studio Light is the quieter optional preset (`brand/floki-qt-light-studio.qss`). The three themes, timeline lanes, and secondary surfaces are tokenised under `qt` in `brand/tokens.json`. The shipping egui theme is unchanged.
+- **Brand kit, window icon, and neutral studio chrome.** The Parallax mark
+  (NEO-3 Acid Arcade) ships under `brand/`, as the obsidian dock and window
+  icon, and in **Help ▸ About Floki**. The interface defaults to Chrome C:
+  obsidian panels and a silver focus. The viewport checker, timeline cache
+  greens, missing-frame marks, decode-warning amber, and channel readouts are
+  unchanged. The GitHub social card is `docs/images/social-preview.png`.
+
 ### Changed
 - **The Layers panel no longer rations layers.** The cap was 6 and the header
   showed a "3/6" counter, which read as a quota you were spending rather than a
@@ -15,21 +27,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The anamorphic "Custom factor" checkbox now says which layer it affects.**
   It is labelled "Custom factor (this layer)" — it always edited the current
   layer only, and the short label left that to be guessed.
-
-### Removed
-- **The last of the old single-image slot, removed.** (#277) Before the unified
-  layer model the first file you opened lived in a dedicated slot with its own
-  display path. Every file is an ordinary layer now, so that path could not run:
-  the frame-swap it performed, the two fields it wrote, and a histogram
-  invalidation only it called. No behaviour changes; the code that draws your
-  image was already the other path.
-- **The slot-A open path, removed.** (#277) Before the unified layer model,
-  the first file you opened went into a dedicated "image A" slot with its own
-  open path, its own supersession counter, and its own status-bar and info-window
-  rows. Every file you open is an ordinary composite layer now, so none of that
-  could run: the branch that applied an explicit open was unreachable, and the
-  two UI rows fed from a slot that is never filled and so drew nothing. No
-  behaviour changes.
 
 ### Fixed
 - **The vendored OCIO build compiles on current Linux again.** (#365) GCC 13 no
@@ -77,6 +74,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   deliberately: the frames resident during playback carry a single pass, and a
   sheet is a grid of *every* pass, so switching to one mid-flight would collapse
   forty cells into one.
+
+### Removed
+- **The last of the old single-image slot, removed.** (#277) Before the unified
+  layer model the first file you opened lived in a dedicated slot with its own
+  display path. Every file is an ordinary layer now, so that path could not run:
+  the frame-swap it performed, the two fields it wrote, and a histogram
+  invalidation only it called. No behaviour changes; the code that draws your
+  image was already the other path.
+- **The slot-A open path, removed.** (#277) Before the unified layer model,
+  the first file you opened went into a dedicated "image A" slot with its own
+  open path, its own supersession counter, and its own status-bar and info-window
+  rows. Every file you open is an ordinary composite layer now, so none of that
+  could run: the branch that applied an explicit open was unreachable, and the
+  two UI rows fed from a slot that is never filled and so drew nothing. No
+  behaviour changes.
 
 ## [1.13.3] - 2026-08-31
 
@@ -1074,7 +1086,8 @@ Initial release.
 - Advanced metadata header inspector.
 - Cross-platform GitHub Actions builds (Linux, Windows, macOS).
 
-[Unreleased]: https://github.com/byvfx/floki/compare/v1.13.3...HEAD
+[Unreleased]: https://github.com/byvfx/floki/compare/v1.14.0...HEAD
+[1.14.0]: https://github.com/byvfx/floki/compare/v1.13.3...v1.14.0
 [1.13.3]: https://github.com/byvfx/floki/compare/v1.13.2...v1.13.3
 [1.13.2]: https://github.com/byvfx/floki/compare/v1.13.1...v1.13.2
 [1.13.1]: https://github.com/byvfx/floki/compare/v1.13.0...v1.13.1

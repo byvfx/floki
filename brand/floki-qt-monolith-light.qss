@@ -1,0 +1,1504 @@
+/* Floki — Monolith Light, optional Swiss brutalist preset.
+ *
+ * Chalk-paper companion to brand/floki-qt-monolith-dark.qss. Same Direction C
+ * widgets and object names as brand/floki-qt.qss, brand/floki-qt-light.qss,
+ * and brand/floki-qt-light-studio.qss. Load this sheet whole. Do not cascade
+ * it. Acid Arcade Neon stays the default light theme. The egui theme is
+ * unchanged.
+ *
+ * Hex values are the literals in brand/tokens.json under "qt.themes.monolith-light".
+ * Qt Style Sheets have no custom properties, so the values are repeated here.
+ *
+ * Palette: chalk #F2F0EA, jet ink and structural rules #0E0E10, plate and
+ * viewport surround #111113. Vermilion #FF3B00 is the only chromatic accent.
+ * Square corners, 1px rules, no gradients, no glows.
+ *
+ * Vermilion fills (play, the active layer rail, flag marks, the playhead,
+ * QPushButton#dialogPrimary) use #FF3B00. Text on those fills is #0E0E10
+ * (5.40:1). White on #FF3B00 is 3.57:1 and paper on #FF3B00 is 3.14:1; neither
+ * is used. Small vermilion text on #F2F0EA is #C42D00 (4.95:1). #FF3B00 as
+ * text on paper fails 4.5:1, so color: #FF3B00 is reserved for type that sits
+ * on the dark plate (the selected contact-sheet tag, 5.28:1 on #111113).
+ * Set critical="true" for LIVE and flag captions on the paper. Do not put
+ * #0E0E10 on a #C42D00 fill (3.40:1). Pressed fills step to #F03A00, which
+ * still holds #0E0E10 at 4.88:1.
+ *
+ * Selected controls (A|B, the active tab, the selected pass, menu items, the
+ * selected layer row) are a solid #0E0E10 block with #F2F0EA text. The layer
+ * rail on that row stays #FF3B00.
+ *
+ * Type: the specimens are Inter Tight / Inter. This repo ships IBM Plex Sans
+ * and IBM Plex Mono only (brand/fonts/). Register those with QFontDatabase
+ * before applying the sheet. There is no @font-face in QSS, and no new font
+ * files.
+ *
+ * Lanes are 22px, border-radius 0, edge to edge, with no label inside the bar.
+ * Beauty is #0E0E10, diffuse is slate #6B7078, spec is #373737, volume is
+ * #5E5C58. Vermilion inside a lane is a flagged span painted over that fill,
+ * not the pass color. The volume and cache hatches are a paintEvent:
+ * -45 degrees, 3px on / 3px off, #0E0E10 over #F2F0EA. This sheet paints the
+ * flat base only.
+ *
+ * Viewport contract: QWidget#viewport stays transparent. The surround is
+ * #111113. HUD, annotation notes, and the contact sheet stay on that dark
+ * plate so they read on the picture; their type is #F2F0EA, not jet.
+ * Logo blue #00AAFF / #0099E6 is not an accent. The spectral widgets are a
+ * 1px jet rule, not the NEO-3 rainbow.
+ *
+ * Checked indicator fill is #0E0E10. Draw the tick as an 8x5 #F2F0EA polyline.
+ * Playhead cap text, when painted, is #0E0E10 on #FF3B00. There is no play halo.
+ */
+
+
+* {
+    border-radius: 0px;
+}
+
+QMainWindow, QWidget#studioCanvas, QWidget#studioWindow, QWidget#paperCanvas {
+    background-color: #F2F0EA;
+    color: #0E0E10;
+    font-family: "IBM Plex Sans";
+    font-size: 13px;
+}
+
+QWidget#paperPanel, QWidget#studioPanel, QDockWidget, QDockWidget#layersDock {
+    background-color: #F2F0EA;
+    color: #0E0E10;
+    border: none;
+    border-radius: 0px;
+}
+
+QDockWidget#layersDock {
+    min-width: 220px;
+    background-color: #F2F0EA;
+    color: #0E0E10;
+    border: none;
+    border-right: 1px solid #0E0E10;
+    border-radius: 0px;
+}
+
+/* ---------- title bar ---------- */
+
+QWidget#titleBar {
+    min-height: 32px;
+    max-height: 32px;
+    background: #F2F0EA;
+    color: #0E0E10;
+    border: none;
+    border-bottom: 1px solid #0E0E10;
+    border-radius: 0px;
+}
+
+QFrame#spectralTopBar {
+    min-height: 0px;
+    max-height: 0px;
+    border: none;
+    border-radius: 0px;
+    background: transparent;
+}
+
+QFrame#brandSpectralRule {
+    min-height: 1px;
+    max-height: 1px;
+    border: none;
+    border-radius: 0px;
+    background: #0E0E10;
+}
+
+QLabel#wordmark {
+    color: #0E0E10;
+    font-family: "IBM Plex Sans";
+    font-size: 12px;
+    font-weight: 600;
+    background: transparent;
+}
+
+QLabel#wordmarkSecondary {
+    color: #5A5A60;
+    font-family: "IBM Plex Sans";
+    font-size: 12px;
+    font-weight: 400;
+    background: transparent;
+}
+
+QLabel#shotPath, QLabel#mono {
+    color: #5A5A60;
+    font-family: "IBM Plex Mono";
+    font-size: 12px;
+    background: transparent;
+}
+
+QWidget#trafficLight,
+QWidget#trafficLight[role="close"],
+QWidget#trafficLight[role="min"],
+QWidget#trafficLight[role="zoom"] {
+    min-width: 9px;
+    max-width: 9px;
+    min-height: 9px;
+    max-height: 9px;
+    border-radius: 0px;
+    background: #F2F0EA;
+    border: 1px solid #0E0E10;
+}
+
+/* ---------- menu ---------- */
+
+QMenuBar {
+    min-height: 28px;
+    background: #F2F0EA;
+    color: #0E0E10;
+    border: none;
+    border-bottom: 1px solid #0E0E10;
+    border-radius: 0px;
+    font-size: 13px;
+    spacing: 0px;
+}
+
+QMenuBar::item {
+    padding: 4px 10px;
+    background: transparent;
+    color: #0E0E10;
+    border-radius: 0px;
+}
+
+QMenuBar::item:selected, QMenuBar::item:pressed {
+    background: #0E0E10;
+    color: #F2F0EA;
+}
+
+QMenu {
+    background-color: #F2F0EA;
+    color: #0E0E10;
+    border: 1px solid #0E0E10;
+    border-radius: 0px;
+    padding: 4px;
+}
+
+QMenu::item {
+    padding: 6px 28px 6px 12px;
+    border-radius: 0px;
+    background: transparent;
+    color: #0E0E10;
+}
+
+QMenu::item:selected {
+    background: #0E0E10;
+    color: #F2F0EA;
+}
+
+QMenu::separator {
+    height: 1px;
+    background: #0E0E10;
+    margin: 4px 8px;
+}
+
+QLineEdit#commandSearch, QLineEdit#settingsField, QLineEdit {
+    min-height: 24px;
+    background: #F2F0EA;
+    color: #0E0E10;
+    border: 1px solid #0E0E10;
+    border-radius: 0px;
+    padding: 0 8px;
+    selection-background-color: #0E0E10;
+    selection-color: #F2F0EA;
+    font-size: 12px;
+}
+
+QLineEdit#commandSearch {
+    font-family: "IBM Plex Mono";
+    font-size: 12px;
+    color: #5A5A60;
+}
+
+QLabel#searchShortcut {
+    color: #0E0E10;
+    background: #F2F0EA;
+    border: 1px solid #0E0E10;
+    border-radius: 0px;
+    padding: 1px 5px;
+    font-family: "IBM Plex Mono";
+    font-size: 11px;
+}
+
+/* ---------- look bar ---------- */
+
+QWidget#lookBar, QToolBar#lookBar {
+    min-height: 42px;
+    max-height: 42px;
+    background: #F2F0EA;
+    color: #0E0E10;
+    border: none;
+    border-bottom: 1px solid #0E0E10;
+    border-radius: 0px;
+    spacing: 12px;
+    padding: 0 14px;
+}
+
+QLabel#currentLayerName {
+    color: #0E0E10;
+    font-size: 13px;
+    font-weight: 500;
+    background: transparent;
+}
+
+QLabel#currentLayerMeta, QLabel#muted, QLabel#lbl {
+    color: #5A5A60;
+    font-size: 12px;
+    background: transparent;
+}
+
+QFrame#vDivider, QFrame#statusDivider, QFrame#annotateDivider {
+    min-width: 1px;
+    max-width: 1px;
+    background: #0E0E10;
+    border: none;
+    border-radius: 0px;
+}
+
+QWidget#exposureWell, QWidget#gammaWell, QWidget[surface="well"],
+QWidget#segment, QWidget#annotateToolGroup, QLabel#frameRange, QWidget#transportWell {
+    background: #F2F0EA;
+    border: 1px solid #0E0E10;
+    border-radius: 0px;
+    color: #0E0E10;
+}
+
+QWidget#exposureWell, QWidget#gammaWell, QLineEdit#wellField {
+    min-height: 28px;
+    font-family: "IBM Plex Mono";
+    font-size: 12px;
+}
+
+QWidget#exposureWell[focused="true"], QWidget#gammaWell[focused="true"],
+QLineEdit#wellField:focus {
+    border: 1px solid #0E0E10;
+}
+
+QLineEdit#wellField {
+    background: transparent;
+    border: none;
+    border-radius: 0px;
+    padding: 0;
+    color: #0E0E10;
+    selection-background-color: #0E0E10;
+    selection-color: #F2F0EA;
+}
+
+QLabel#wellKey {
+    color: #5A5A60;
+    font-family: "IBM Plex Sans";
+    font-size: 11px;
+    font-weight: 500;
+    background: transparent;
+}
+
+QComboBox, QComboBox#displayCombo, QComboBox#ocioCombo, QComboBox#settingsCombo,
+QComboBox#sheetGrid, QComboBox#sheetFilter {
+    min-height: 28px;
+    padding: 0 8px 0 10px;
+    background: #F2F0EA;
+    color: #0E0E10;
+    border: 1px solid #0E0E10;
+    border-radius: 0px;
+    font-size: 12px;
+}
+
+QComboBox:hover, QComboBox#displayCombo:hover, QComboBox#ocioCombo:hover,
+QComboBox:focus, QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus,
+QComboBox#ocioCombo:focus {
+    border: 1px solid #0E0E10;
+}
+
+QComboBox::drop-down {
+    width: 18px;
+    border: none;
+    border-radius: 0px;
+    background: transparent;
+}
+
+QComboBox::down-arrow {
+    width: 6px;
+    height: 6px;
+    border: none;
+    background: #0E0E10;
+}
+
+QComboBox QAbstractItemView {
+    background: #F2F0EA;
+    color: #0E0E10;
+    border: 1px solid #0E0E10;
+    border-radius: 0px;
+    selection-background-color: #0E0E10;
+    selection-color: #F2F0EA;
+}
+
+QLabel#ocioTag {
+    color: #5A5A60;
+    background: transparent;
+    border: none;
+    border-radius: 0px;
+    font-family: "IBM Plex Mono";
+    font-size: 10px;
+    font-weight: 600;
+    padding: 0;
+}
+
+QWidget#segment, QWidget#annotateToolGroup {
+    border-radius: 0px;
+    min-height: 28px;
+    padding: 2px;
+}
+
+QPushButton#segmentButton, QToolButton#annotateTool, QPushButton#pill,
+QPushButton#pill[role="ab"], QPushButton#pill[role="lut"] {
+    min-height: 24px;
+    padding: 0 8px;
+    background: transparent;
+    color: #5A5A60;
+    border: none;
+    border-radius: 0px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+QPushButton#segmentButton[active="true"], QToolButton#annotateTool[active="true"],
+QPushButton#pill[active="true"], QPushButton#utilButton[active="true"],
+QPushButton#segmentButton[role="compare"][active="true"],
+QPushButton#pill[role="ab"][active="true"] {
+    color: #F2F0EA;
+    background: #0E0E10;
+    border: none;
+    border-radius: 0px;
+}
+
+QPushButton#utilButton, QToolButton#iconButton, QPushButton#markButton,
+QPushButton#annotateAction, QToolButton#dialogClose, QPushButton#dialogButton,
+QPushButton#utilButton[role="sheet"], QPushButton#utilButton[role="annotate"],
+QPushButton#utilButton[role="display"] {
+    background: transparent;
+    color: #5A5A60;
+    border: none;
+    border-radius: 0px;
+    padding: 0 8px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+QToolButton#iconButton {
+    min-width: 28px;
+    max-width: 28px;
+    min-height: 28px;
+    max-height: 28px;
+    padding: 0;
+    color: #0E0E10;
+    border-radius: 0px;
+}
+
+QPushButton#utilButton:hover, QToolButton#iconButton:hover,
+QPushButton#markButton:hover, QPushButton#annotateAction:hover,
+QToolButton#dialogClose:hover, QPushButton#dialogButton:hover,
+QToolButton#layerHit:hover, QToolButton#layerSolo:hover,
+QPushButton#utilButton[role="sheet"]:hover,
+QPushButton#utilButton[role="annotate"]:hover,
+QPushButton#utilButton[role="display"]:hover,
+QPushButton#pill[role="ab"]:hover, QPushButton#pill[role="lut"]:hover {
+    background: #E6E3DB;
+    color: #0E0E10;
+    border-radius: 0px;
+}
+
+QPushButton#pill[role="ab"][active="true"]:hover,
+QPushButton#segmentButton[active="true"]:hover,
+QPushButton#pill[active="true"]:hover,
+QToolButton#annotateTool[active="true"]:hover,
+QPushButton#utilButton[active="true"]:hover {
+    background: #0E0E10;
+    color: #F2F0EA;
+}
+
+QPushButton:pressed, QToolButton:pressed {
+    background: #E6E3DB;
+}
+
+QPushButton:disabled, QToolButton:disabled, QComboBox:disabled, QLineEdit:disabled {
+    color: #5A5A60;
+}
+
+/* Small vermilion words (LIVE, flag captions). Fills stay #FF3B00. */
+QLabel[critical="true"] {
+    color: #C42D00;
+    background: transparent;
+    font-family: "IBM Plex Mono";
+    font-size: 12px;
+}
+
+/* ---------- layers ---------- */
+
+QDockWidget::title {
+    background: #F2F0EA;
+    color: #0E0E10;
+    padding: 6px 8px;
+    border: none;
+    border-bottom: 1px solid #0E0E10;
+    border-radius: 0px;
+}
+
+QTabBar#dockTabs {
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid #0E0E10;
+    border-radius: 0px;
+}
+
+QTabBar#dockTabs::tab {
+    min-height: 32px;
+    padding: 0 10px;
+    background: transparent;
+    color: #5A5A60;
+    font-size: 11px;
+    font-weight: 600;
+    border: none;
+    border-radius: 0px;
+}
+
+QTabBar#dockTabs::tab:selected {
+    background: #0E0E10;
+    color: #F2F0EA;
+    border: none;
+    border-radius: 0px;
+}
+
+QTabBar#dockTabs::tab:hover {
+    color: #0E0E10;
+}
+
+QListView#layerList, QTreeView#layerList {
+    background: #F2F0EA;
+    color: #0E0E10;
+    border: none;
+    border-radius: 0px;
+    selection-background-color: #0E0E10;
+    selection-color: #F2F0EA;
+    font-size: 13px;
+}
+
+QListView#layerList::item, QTreeView#layerList::item {
+    min-height: 40px;
+    padding: 4px 8px;
+    border-radius: 0px;
+}
+
+QListView#layerList::item:selected, QTreeView#layerList::item:selected {
+    background: #0E0E10;
+    color: #F2F0EA;
+    border-radius: 0px;
+}
+
+QWidget#layerRow {
+    background: transparent;
+    border: none;
+    border-radius: 0px;
+    min-height: 40px;
+}
+
+QWidget#layerRow[selected="true"] {
+    background: #0E0E10;
+    color: #F2F0EA;
+    border: none;
+    border-left: 2px solid #FF3B00;
+    border-radius: 0px;
+}
+
+QFrame#activeRail {
+    min-width: 2px;
+    max-width: 2px;
+    border: none;
+    border-radius: 0px;
+    background: transparent;
+}
+
+QWidget#layerRow[selected="true"] QFrame#activeRail {
+    background: #FF3B00;
+}
+
+QPushButton#settingsCategory[active="true"] QFrame#activeRail {
+    background: #F2F0EA;
+}
+
+QLabel#layerName {
+    color: #0E0E10;
+    font-size: 13px;
+    font-weight: 500;
+    background: transparent;
+}
+
+QLabel#layerSub, QLabel#layerMode {
+    color: #5A5A60;
+    font-size: 12px;
+    background: transparent;
+}
+
+QLabel#layerMode {
+    font-size: 11px;
+}
+
+QWidget#layerRow[dim="true"] QLabel#layerName {
+    color: #6E6A64;
+}
+
+QWidget#layerRow[dim="true"] QLabel#layerSub,
+QWidget#layerRow[dim="true"] QLabel#layerMode {
+    color: #6E6A64;
+}
+
+QWidget#layerRow[selected="true"] QLabel#layerName {
+    color: #F2F0EA;
+}
+
+QWidget#layerRow[selected="true"] QLabel#layerSub,
+QWidget#layerRow[selected="true"] QLabel#layerMode {
+    color: #C8C4BA;
+}
+
+QToolButton#layerHit, QToolButton#layerSolo {
+    min-width: 24px;
+    max-width: 24px;
+    min-height: 24px;
+    max-height: 24px;
+    padding: 0;
+    background: transparent;
+    color: #5A5A60;
+    border: none;
+    border-radius: 0px;
+}
+
+QToolButton#layerHit[active="true"], QToolButton#layerSolo[active="true"] {
+    color: #0E0E10;
+}
+
+QWidget#layerRow[selected="true"] QToolButton#layerHit,
+QWidget#layerRow[selected="true"] QToolButton#layerSolo,
+QWidget#layerRow[selected="true"] QToolButton#layerHit[active="true"],
+QWidget#layerRow[selected="true"] QToolButton#layerSolo[active="true"] {
+    color: #F2F0EA;
+}
+
+QProgressBar#opacityBar {
+    min-width: 36px;
+    max-width: 36px;
+    min-height: 3px;
+    max-height: 3px;
+    border: none;
+    border-radius: 0px;
+    background: #0E0E10;
+    color: transparent;
+}
+
+QProgressBar#opacityBar::chunk {
+    background: #0E0E10;
+    border-radius: 0px;
+}
+
+QWidget#layerRow[pass="beauty"] QProgressBar#opacityBar::chunk { background: #0E0E10; border-radius: 0px; }
+QWidget#layerRow[pass="diffuse"] QProgressBar#opacityBar::chunk { background: #6B7078; border-radius: 0px; }
+QWidget#layerRow[pass="spec"] QProgressBar#opacityBar::chunk { background: #373737; border-radius: 0px; }
+QWidget#layerRow[pass="volume"] QProgressBar#opacityBar::chunk { background: #5E5C58; border-radius: 0px; }
+QWidget#layerRow[pass="crypto"] QProgressBar#opacityBar::chunk { background: #5E5C58; border-radius: 0px; }
+
+QWidget#layerRow[selected="true"] QProgressBar#opacityBar {
+    background: #C8C4BA;
+    border-radius: 0px;
+}
+
+QWidget#layerRow[selected="true"] QProgressBar#opacityBar::chunk {
+    background: #F2F0EA;
+    border-radius: 0px;
+}
+
+QFrame#pip {
+    min-width: 8px;
+    max-width: 8px;
+    min-height: 8px;
+    max-height: 8px;
+    border-radius: 0px;
+    border: none;
+    background: #5A5A60;
+}
+
+QFrame#pip[pass="beauty"] { background: #0E0E10; }
+QFrame#pip[pass="diffuse"] { background: #6B7078; }
+QFrame#pip[pass="spec"] { background: #373737; }
+QFrame#pip[pass="volume"] { background: #5E5C58; }
+QFrame#pip[pass="crypto"] { background: #5E5C58; }
+
+QPushButton#addLayer, QPushButton#fpsChip, QPushButton#cacheChip, QPushButton#browseButton {
+    min-height: 28px;
+    padding: 0 10px;
+    background: #F2F0EA;
+    color: #0E0E10;
+    border: 1px solid #0E0E10;
+    border-radius: 0px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+QPushButton#addLayer {
+    min-height: 32px;
+    border-radius: 0px;
+    color: #5A5A60;
+}
+
+QPushButton#fpsChip, QPushButton#cacheChip {
+    font-family: "IBM Plex Mono";
+    font-size: 12px;
+    border-radius: 0px;
+}
+
+QPushButton#cacheChip {
+    color: #0E0E10;
+}
+
+QPushButton#browseButton {
+    min-height: 22px;
+    padding: 0 8px;
+    border-radius: 0px;
+    font-size: 11px;
+}
+
+QPushButton#addLayer:hover, QPushButton#fpsChip:hover, QPushButton#cacheChip:hover {
+    border-color: #0E0E10;
+    color: #0E0E10;
+    background: #E6E3DB;
+}
+
+QPushButton#dialogPrimary {
+    min-height: 32px;
+    padding: 0 14px;
+    background: #FF3B00;
+    color: #0E0E10;
+    border: none;
+    border-radius: 0px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+QPushButton#dialogPrimary:hover {
+    background: #FF3B00;
+    color: #0E0E10;
+}
+
+QPushButton#dialogPrimary:pressed {
+    background: #F03A00;
+    color: #0E0E10;
+}
+
+/* ---------- viewport ---------- */
+
+QWidget#viewportSurround {
+    background: #111113;
+    border: none;
+    border-radius: 0px;
+}
+
+QWidget#viewport {
+    background: transparent;
+    border: none;
+    border-radius: 0px;
+}
+
+QFrame#imageFrame {
+    background: #111113;
+    border: 1px solid #2C2E35;
+    border-radius: 0px;
+}
+
+QFrame#guides {
+    background: transparent;
+    border: 1px solid #990E0E10;
+    border-radius: 0px;
+}
+
+QFrame#wipeLine {
+    min-width: 1px;
+    max-width: 1px;
+    background: #E6E4DD;
+    border: none;
+    border-radius: 0px;
+}
+
+QFrame#playhead {
+    min-width: 2px;
+    max-width: 2px;
+    background: #FF3B00;
+    border: none;
+    border-radius: 0px;
+}
+
+QWidget#wipeHandle {
+    min-width: 11px;
+    max-width: 11px;
+    min-height: 11px;
+    max-height: 11px;
+    border-radius: 0px;
+    background: #0E0E10;
+    border: 1px solid #F2F0EA;
+}
+
+QLabel#abBadge {
+    min-height: 22px;
+    padding: 0 7px;
+    background: #0E0E10;
+    color: #F2F0EA;
+    border: none;
+    border-radius: 0px;
+    font-family: "IBM Plex Mono";
+    font-size: 11px;
+    font-weight: 600;
+}
+
+QFrame#playbackHud {
+    background: #111113;
+    border: 1px solid #E6E4DD;
+    border-radius: 0px;
+    color: #F2F0EA;
+}
+
+QLabel#hudKey, QLabel#hudSub {
+    color: #C8C4BA;
+    background: transparent;
+    font-size: 12px;
+}
+
+QLabel#hudKey {
+    font-size: 10px;
+    font-weight: 600;
+}
+
+QLabel#hudValue {
+    color: #F2F0EA;
+    font-family: "IBM Plex Mono";
+    font-size: 12px;
+    background: transparent;
+}
+
+/* ---------- transport ---------- */
+
+QWidget#transport {
+    min-height: 56px;
+    max-height: 56px;
+    background: #F2F0EA;
+    border: none;
+    border-top: 1px solid #0E0E10;
+    border-bottom: 1px solid #0E0E10;
+    border-radius: 0px;
+    color: #0E0E10;
+}
+
+QWidget#transportGutter {
+    border: none;
+    border-right: 1px solid #0E0E10;
+    border-radius: 0px;
+    background: transparent;
+}
+
+QWidget#transportWell {
+    min-height: 40px;
+    border-radius: 0px;
+    padding: 0 6px;
+}
+
+QLabel#frameNumber {
+    color: #0E0E10;
+    background: transparent;
+    border: none;
+    font-family: "IBM Plex Mono";
+    font-size: 22px;
+    padding: 0;
+}
+
+QLabel#frameRange {
+    min-height: 22px;
+    padding: 0 8px;
+    border-radius: 0px;
+    color: #5A5A60;
+    font-family: "IBM Plex Mono";
+    font-size: 12px;
+}
+
+QToolButton#transportButton {
+    min-width: 32px;
+    max-width: 32px;
+    min-height: 32px;
+    max-height: 32px;
+    padding: 0;
+    background: transparent;
+    color: #0E0E10;
+    border: none;
+    border-radius: 0px;
+}
+
+QToolButton#transportButton:hover {
+    background: #E6E3DB;
+}
+
+QPushButton#playButton, QPushButton[role="play"] {
+    min-width: 40px;
+    max-width: 40px;
+    min-height: 40px;
+    max-height: 40px;
+    padding: 0;
+    margin: 0 4px;
+    color: #0E0E10;
+    border: none;
+    border-radius: 0px;
+    background: #FF3B00;
+    font-weight: 600;
+}
+
+QPushButton#playButton:hover, QPushButton[role="play"]:hover {
+    background: #FF3B00;
+    color: #0E0E10;
+}
+
+QPushButton#playButton:pressed, QPushButton[role="play"]:pressed {
+    background: #F03A00;
+    color: #0E0E10;
+}
+
+QPushButton#markButton {
+    min-width: 32px;
+    min-height: 28px;
+    color: #0E0E10;
+    font-weight: 600;
+    border-radius: 0px;
+}
+
+QLabel#liveDot {
+    min-width: 6px;
+    max-width: 6px;
+    min-height: 6px;
+    max-height: 6px;
+    border-radius: 0px;
+    background: #FF3B00;
+    border: none;
+}
+
+QLabel#cachePercent {
+    color: #5A5A60;
+    font-family: "IBM Plex Mono";
+    font-size: 12px;
+    background: transparent;
+}
+
+QPushButton#fpsChip {
+    font-family: "IBM Plex Mono";
+    font-size: 12px;
+}
+
+/* ---------- timeline ---------- */
+
+QWidget#timeline {
+    background: #F2F0EA;
+    border: none;
+    border-top: 1px solid #0E0E10;
+    border-radius: 0px;
+    color: #5A5A60;
+}
+
+QWidget#timelineRuler {
+    min-height: 22px;
+    max-height: 22px;
+    background: transparent;
+    border-radius: 0px;
+}
+
+QWidget#rulerAxis {
+    background: #F2F0EA;
+    border: none;
+    border-radius: 0px;
+}
+
+QWidget#cacheStrip {
+    min-height: 16px;
+    max-height: 16px;
+    background: transparent;
+    border-radius: 0px;
+}
+
+QWidget#trackAxis {
+    background: #111113;
+    border: none;
+    border-radius: 0px;
+}
+
+QLabel#trackGutter, QLabel#cacheGutter {
+    color: #5A5A60;
+    background: #F2F0EA;
+    border: none;
+    border-right: 1px solid #0E0E10;
+    border-radius: 0px;
+    padding: 0 12px;
+}
+
+QLabel#trackGutter {
+    font-family: "IBM Plex Mono";
+    font-size: 12px;
+    min-width: 220px;
+}
+
+QLabel#cacheGutter {
+    font-family: "IBM Plex Sans";
+    font-size: 11px;
+    font-weight: 600;
+}
+
+QLabel#trackGutter[active="true"] {
+    background: #0E0E10;
+    color: #F2F0EA;
+}
+
+QWidget#trackLane {
+    min-height: 22px;
+    max-height: 22px;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0px;
+    color: transparent;
+}
+
+QWidget#trackLane QLabel {
+    color: transparent;
+    background: transparent;
+    min-width: 0px;
+    max-width: 0px;
+    min-height: 0px;
+    max-height: 0px;
+    padding: 0;
+    margin: 0;
+    border: none;
+}
+
+QWidget#trackLane[pass="beauty"] {
+    background: #0E0E10;
+    border: none;
+    border-radius: 0px;
+}
+
+QWidget#trackLane[pass="beauty"][active="true"] {
+    border-top: 1px solid #0E0E10;
+}
+
+QWidget#trackLane[pass="diffuse"] {
+    background: #6B7078;
+    border: none;
+    border-radius: 0px;
+}
+
+QWidget#trackLane[pass="spec"] {
+    background: #373737;
+    border: none;
+    border-radius: 0px;
+}
+
+QWidget#trackLane[pass="volume"] {
+    background: #5E5C58;
+    border: none;
+    border-radius: 0px;
+}
+
+QFrame#playheadCap {
+    min-width: 10px;
+    max-width: 10px;
+    min-height: 8px;
+    max-height: 8px;
+    background: #FF3B00;
+    border: none;
+    border-radius: 0px;
+}
+
+QFrame#cacheProxyRun {
+    min-height: 8px;
+    background: #C8C4BA;
+    border: none;
+    border-radius: 0px;
+}
+
+QFrame#cacheFullRun {
+    min-height: 8px;
+    background: #0E0E10;
+    border: none;
+    border-radius: 0px;
+}
+
+QFrame#missingTick {
+    min-width: 5px;
+    max-width: 5px;
+    background: #FF3B00;
+    border: none;
+    border-radius: 0px;
+}
+
+QFrame#cacheSwatch {
+    min-width: 10px;
+    max-width: 10px;
+    min-height: 6px;
+    max-height: 6px;
+    border: none;
+    border-radius: 0px;
+    background: #C8C4BA;
+}
+
+QFrame#cacheSwatch[kind="proxy"] { background: #C8C4BA; }
+QFrame#cacheSwatch[kind="full"] { background: #0E0E10; }
+QFrame#cacheSwatch[kind="missing"] { background: #FF3B00; }
+
+QFrame#annoMarker {
+    min-width: 6px;
+    max-width: 6px;
+    min-height: 6px;
+    max-height: 6px;
+    border-radius: 0px;
+    background: #5A5A60;
+    border: 1px solid #0E0E10;
+}
+
+QFrame#annoMarker[current="true"] {
+    background: #FF3B00;
+    border: none;
+}
+
+/* ---------- status ---------- */
+
+QStatusBar {
+    min-height: 28px;
+    background: #F2F0EA;
+    color: #5A5A60;
+    border: none;
+    border-top: 1px solid #0E0E10;
+    border-radius: 0px;
+    font-size: 12px;
+}
+
+QStatusBar QLabel {
+    color: #5A5A60;
+    background: transparent;
+    font-size: 12px;
+}
+
+QStatusBar QLabel#mono, QLabel#readoutR, QLabel#readoutG, QLabel#readoutB, QLabel#readoutA {
+    font-family: "IBM Plex Mono";
+    font-size: 12px;
+    background: transparent;
+}
+
+QLabel#readoutR { color: #0E0E10; }
+QLabel#readoutG { color: #0E0E10; }
+QLabel#readoutB { color: #0E0E10; }
+QLabel#readoutA { color: #5A5A60; }
+
+/* ---------- info ---------- */
+
+QWidget#infoBody {
+    background: #F2F0EA;
+    color: #0E0E10;
+    border: none;
+    border-radius: 0px;
+}
+
+QLabel#infoHeading {
+    color: #5A5A60;
+    font-size: 10px;
+    font-weight: 600;
+    background: transparent;
+}
+
+QLabel#infoFile, QLabel#infoValue, QLabel#probeValue, QLabel#probeMeta {
+    color: #0E0E10;
+    font-family: "IBM Plex Mono";
+    font-size: 12px;
+    background: transparent;
+}
+
+QLabel#infoDir, QLabel#infoKey, QLabel#infoNote, QLabel#probeLabel,
+QLabel#fieldLabel, QLabel#fieldHint {
+    color: #5A5A60;
+    font-size: 12px;
+    background: transparent;
+}
+
+QLabel#probeLabel {
+    font-size: 10px;
+    font-weight: 600;
+}
+
+QLabel#fieldLabel {
+    font-weight: 500;
+}
+
+QFrame#infoChip {
+    min-height: 18px;
+    padding: 0 6px;
+    background: #F2F0EA;
+    color: #0E0E10;
+    border: 1px solid #0E0E10;
+    border-radius: 0px;
+    font-family: "IBM Plex Mono";
+    font-size: 10px;
+}
+
+QFrame#pixelProbe {
+    background: #F2F0EA;
+    border: 1px solid #0E0E10;
+    border-radius: 0px;
+    color: #0E0E10;
+}
+
+QFrame#histogram {
+    min-height: 24px;
+    background: #F2F0EA;
+    border: none;
+    border-radius: 0px;
+}
+
+QTableView#attributes {
+    background: transparent;
+    color: #0E0E10;
+    border: none;
+    border-radius: 0px;
+    gridline-color: transparent;
+    font-family: "IBM Plex Mono";
+    font-size: 12px;
+    selection-background-color: #0E0E10;
+    selection-color: #F2F0EA;
+}
+
+QHeaderView::section {
+    background: transparent;
+    color: #5A5A60;
+    border: none;
+    border-radius: 0px;
+    font-family: "IBM Plex Mono";
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 6px 2px 0;
+}
+
+/* ---------- annotate ---------- */
+
+QFrame#annotateToolbar {
+    min-height: 40px;
+    background: #F2F0EA;
+    border: 1px solid #0E0E10;
+    border-radius: 0px;
+    color: #0E0E10;
+}
+
+QSlider#strokeWidth::groove:horizontal {
+    height: 4px;
+    background: #0E0E10;
+    border: none;
+    border-radius: 0px;
+}
+
+QSlider#strokeWidth::sub-page:horizontal {
+    background: #0E0E10;
+    border-radius: 0px;
+}
+
+QSlider#strokeWidth::handle:horizontal {
+    width: 10px;
+    height: 10px;
+    margin: -4px 0;
+    border-radius: 0px;
+    background: #0E0E10;
+    border: 1px solid #0E0E10;
+}
+
+QToolButton#paletteSwatch {
+    min-width: 16px;
+    max-width: 16px;
+    min-height: 16px;
+    max-height: 16px;
+    padding: 0;
+    border-radius: 0px;
+    background: palette(button);
+    border: 1px solid #0E0E10;
+}
+
+QToolButton#paletteSwatch[active="true"] {
+    border: 2px solid #0E0E10;
+    border-radius: 0px;
+}
+
+QFrame#annotationNote {
+    background: #F0111113;
+    color: #F2F0EA;
+    border: 1px solid #E6E4DD;
+    border-radius: 0px;
+    padding: 6px 9px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+/* ---------- contact sheet ---------- */
+
+QWidget#contactSheet {
+    background: #111113;
+    color: #F2F0EA;
+    border: none;
+    border-radius: 0px;
+}
+
+QWidget#contactSheet QLabel#sheetHint, QWidget#contactSheet QLabel#lbl {
+    color: #C8C4BA;
+    background: transparent;
+}
+
+QWidget#contactSheet QComboBox {
+    background: #111113;
+    color: #F2F0EA;
+    border: 1px solid #2C2E35;
+    border-radius: 0px;
+}
+
+QFrame#sheetTile {
+    background: #111113;
+    border: 1px solid #2C2E35;
+    border-radius: 0px;
+}
+
+QFrame#sheetTile[selected="true"] {
+    border: 2px solid #FF3B00;
+    border-radius: 0px;
+}
+
+QLabel#sheetTag {
+    min-height: 18px;
+    padding: 0 6px;
+    background: #111113;
+    color: #F2F0EA;
+    border: 1px solid #2C2E35;
+    border-radius: 0px;
+    font-family: "IBM Plex Mono";
+    font-size: 11px;
+}
+
+QFrame#sheetTile[selected="true"] QLabel#sheetTag {
+    color: #FF3B00;
+    background: transparent;
+    border-color: #FF3B00;
+}
+
+QLabel#sheetHint {
+    color: #C8C4BA;
+    font-size: 12px;
+    background: transparent;
+}
+
+/* ---------- dialogs ---------- */
+
+QWidget#modalScrim {
+    background: #C008090B;
+    border: none;
+    border-radius: 0px;
+}
+
+QDialog, QDialog#settingsDialog, QDialog#aboutDialog {
+    background: #F2F0EA;
+    color: #0E0E10;
+    border: 1px solid #0E0E10;
+    border-radius: 0px;
+    font-family: "IBM Plex Sans";
+    font-size: 13px;
+}
+
+QWidget#dialogHeader {
+    min-height: 40px;
+    max-height: 40px;
+    background: #F2F0EA;
+    border: none;
+    border-bottom: 1px solid #0E0E10;
+    border-radius: 0px;
+}
+
+QLabel#dialogTitle {
+    color: #0E0E10;
+    font-size: 13px;
+    font-weight: 600;
+    background: transparent;
+}
+
+QWidget#settingsSidebar {
+    background: #F2F0EA;
+    border: none;
+    border-right: 1px solid #0E0E10;
+    border-radius: 0px;
+    min-width: 148px;
+}
+
+QPushButton#settingsCategory {
+    min-height: 32px;
+    padding: 0 10px;
+    background: transparent;
+    color: #5A5A60;
+    border: none;
+    border-radius: 0px;
+    font-size: 12px;
+    font-weight: 500;
+    text-align: left;
+}
+
+QPushButton#settingsCategory[active="true"] {
+    color: #F2F0EA;
+    background: #0E0E10;
+    border: none;
+    border-radius: 0px;
+}
+
+QPushButton#dialogButton {
+    border-radius: 0px;
+}
+
+QWidget#dialogFooter {
+    min-height: 52px;
+    background: transparent;
+    border: none;
+    border-top: 1px solid #0E0E10;
+    border-radius: 0px;
+}
+
+QCheckBox {
+    spacing: 8px;
+    color: #0E0E10;
+    font-size: 12px;
+    background: transparent;
+}
+
+QCheckBox::indicator {
+    width: 14px;
+    height: 14px;
+    border-radius: 0px;
+    border: 1px solid #0E0E10;
+    background: #F2F0EA;
+}
+
+QCheckBox::indicator:checked {
+    background: #0E0E10;
+    border: 1px solid #0E0E10;
+}
+
+QFrame#aboutTile {
+    min-width: 96px;
+    max-width: 96px;
+    min-height: 96px;
+    max-height: 96px;
+    border-radius: 0px;
+    background: #111113;
+    border: 1px solid #E6E4DD;
+}
+
+QLabel#aboutProduct {
+    color: #0E0E10;
+    font-size: 20px;
+    font-weight: 600;
+    background: transparent;
+}
+
+QLabel#aboutVersion, QLabel#aboutCredit, QLabel#aboutBuild, QLabel#aboutLicense {
+    color: #5A5A60;
+    font-size: 12px;
+    background: transparent;
+}
+
+QLabel#aboutBuild {
+    font-family: "IBM Plex Mono";
+    font-size: 11px;
+}
+
+QLabel#aboutTagline {
+    color: #0E0E10;
+    font-size: 13px;
+    background: transparent;
+}
+
+QLabel#aboutLink, QLabel#link {
+    color: #0E0E10;
+    font-size: 12px;
+    font-weight: 500;
+    background: transparent;
+}
+
+QFrame#aboutSpectralBar {
+    min-height: 1px;
+    max-height: 1px;
+    border: none;
+    border-radius: 0px;
+    background: #0E0E10;
+}
+
+/* ---------- scrollbars ---------- */
+
+QScrollBar:vertical {
+    background: #F2F0EA;
+    width: 10px;
+    margin: 0;
+    border: none;
+    border-radius: 0px;
+}
+
+QScrollBar:horizontal {
+    background: #F2F0EA;
+    height: 10px;
+    margin: 0;
+    border: none;
+    border-radius: 0px;
+}
+
+QScrollBar::handle:vertical, QScrollBar::handle:horizontal {
+    background: #0E0E10;
+    border-radius: 0px;
+    min-height: 24px;
+    min-width: 24px;
+}
+
+QScrollBar::handle:vertical:hover, QScrollBar::handle:horizontal:hover {
+    background: #0E0E10;
+}
+
+QScrollBar::add-line, QScrollBar::sub-line {
+    height: 0px;
+    width: 0px;
+    background: none;
+    border: none;
+}
+
+QScrollBar::add-page, QScrollBar::sub-page {
+    background: none;
+}
+
+QSplitter::handle {
+    background: #0E0E10;
+}
+
+QToolTip {
+    background: #F2F0EA;
+    color: #0E0E10;
+    border: 1px solid #0E0E10;
+    border-radius: 0px;
+    padding: 4px 8px;
+    font-size: 12px;
+}
+
+QSpinBox, QDoubleSpinBox {
+    min-height: 28px;
+    background: #F2F0EA;
+    color: #0E0E10;
+    border: 1px solid #0E0E10;
+    border-radius: 0px;
+    padding: 0 8px;
+    font-family: "IBM Plex Mono";
+    font-size: 12px;
+    selection-background-color: #0E0E10;
+    selection-color: #F2F0EA;
+}
