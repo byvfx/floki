@@ -168,6 +168,12 @@ With a sequence loaded, the transport keys are live:
 
 ---
 
+## Download
+
+Prebuilt binaries for Linux, Windows, and macOS are on the
+[GitHub Releases](https://github.com/byvfx/floki/releases) page. Those artifacts are the
+self-contained vendored-OCIO builds. To build from source, see below.
+
 ## Installation & Building
 
 Make sure you have [Rust and Cargo](https://rustup.rs/) installed (Rust 1.92 or newer — `egui` 0.34.3 requires it).
