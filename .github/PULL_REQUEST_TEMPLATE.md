@@ -26,5 +26,5 @@
 
 - [ ] This change was requested by the maintainer, or the issue is `help wanted` + assigned to me
 - [ ] `cargo fmt --all` is clean
-- [ ] `cargo clippy --all-targets -- -D warnings` is clean
-- [ ] `cargo test --all-targets` passes
+- [ ] `cargo clippy --all-targets --no-default-features -- -D warnings` is clean
+- [ ] `cargo test --all-targets --no-default-features` passes

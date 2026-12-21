@@ -125,11 +125,12 @@ Anything whose trigger is *human timing* falls through both nets.
 
 Concretely out of reach:
 
-- **Anything needing a live device.** `ExrApp::tick_budgets` (`src/app.rs`)
-  early-returns when `gpu_resources` is `None`, so the T1 cap arithmetic is
-  unreachable under the GPU-free convention below. Test the pure helpers instead
-  — `sizing_frame_bytes`, `cache_is_full`, and the `budget::*` functions — which
-  is where the arithmetic actually lives.
+- **Anything needing a live device.** The on-device tests above skip without a
+  capable GPU, and CI's runner doesn't have one, so on CI they report green
+  having run nothing. The T1 cap arithmetic is *not* in this bucket any more:
+  `tick_budgets` delegates to `tick_budgets_t1(&Sample)` (#288), which the table
+  above covers. What stays out of reach is `tick_budgets` itself, which takes a
+  live memory sample and passes it in.
 - **Anything triggered by a human pause.** #236 is the worked example: pausing
   playback filed the entire idle span as a single frame time, poisoning p99 and
   `ft_max` for the next 240 frames. It survived 360 passing tests and a dozen
@@ -152,10 +153,12 @@ Two traps when you're measuring rather than looking:
 - **Check whether the proxy is on before trusting a frame rate.** A proxy-enabled
   run decodes something much cheaper than a full frame — the number is real, but
   it isn't the number you think you're reading.
-- **`FLOKI_SOAK_SECS=<n>` drives unattended runs** — play for n seconds after
-  Play, then exit (`src/app.rs`). On Windows,
-  `scripts\run-windows.ps1 soak -- <file.exr>` wraps it. Good for catching aborts
-  and leaks; by construction useless for anything that needs a human pause.
+- **`FLOKI_SOAK_SECS=<n>` drives unattended runs.** After the warm-up it presses
+  Play, plays for n seconds, pauses, holds for 4 seconds so the playhead settles,
+  then exits (`ExrApp::tick_soak_harness`). `scripts\run-windows.ps1 soak -- <file.exr>`
+  captures the logs but does **not** set the variable; set it yourself for an
+  unattended run. Good for catching aborts and leaks. By construction it's useless
+  for anything that needs a human pause.
 
 ## Conventions
 

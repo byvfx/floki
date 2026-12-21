@@ -42,7 +42,7 @@ Please include:
 - Your OS, GPU, and Rust version (`rustc --version`).
 - Steps to reproduce.
 - The `.exr` file that triggered it, if you're able to share it — please make sure you
-  have the right to. If you can't, `cargo run --bin inspect_exr -- <file.exr>` dumps the
+  have the right to. If you can't, `cargo run --release --no-default-features --bin inspect_exr -- <file.exr>` dumps the
   part / channel / compression layout, which is often enough to diagnose the problem.
 - Log output. Set `RUST_LOG=floki=debug` before launching to get Floki's own traces
   without the wgpu and eframe noise.
@@ -53,9 +53,14 @@ You don't need to be contributing to want a local build — for debugging a repo
 for your own fork.
 
 1. Install Rust via [rustup](https://rustup.rs/).
-2. `cargo run --release`. **Always use `--release`**: debug EXR parsing is painfully slow.
+2. `cargo run --release --no-default-features`. **Always use `--release`**: debug EXR
+   parsing is painfully slow. `--no-default-features` builds the pure-Rust OCIO stub. A
+   plain `cargo run` enables the default `system-ocio` feature and fails unless
+   OpenColorIO is installed. CI's `Test & Lint` job builds the same stub:
+   `cargo fmt --all -- --check`, then `cargo clippy --all-targets --no-default-features -- -D warnings`
+   and `cargo test --all-targets --no-default-features`.
 3. For color management, build with OCIO enabled — `cargo ocio-run` gives you the
-   self-contained vendored build (needs cmake, ninja, python, and a C++ toolchain). See
+   self-contained vendored build (needs cmake, make or ninja, python, and a C++ toolchain). See
    the [README](README.md#color-management-opencolorio) for the details.
 
 On Windows, go through `scripts\run-windows.ps1` instead of calling cargo directly — it
