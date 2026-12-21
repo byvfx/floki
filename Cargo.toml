@@ -71,7 +71,7 @@ winresource = "0.1"
 [dev-dependencies]
 tempfile = "3"          # scoped temp dirs/files for test fixtures (auto-cleanup)
 egui_kittest = "0.34"   # headless egui interaction harness (no wgpu/snapshot feature)
-approx = "0.5"          # float-tolerant assertions for color math
+approx = "0.7"          # float-tolerant assertions for color math
 # Serializes `ExrApp` in tests so the reset-to-defaults check (#248) compares the
 # *persisted* state rather than a hand-listed set of fields — a field added later
 # and forgotten by the reset then fails the test instead of silently surviving it.
