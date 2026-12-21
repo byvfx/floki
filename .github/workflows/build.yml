@@ -29,14 +29,15 @@ on:
   # listed because retargeting a PR fires only that activity type, which is not
   # in the default set, so a retargeted PR otherwise stays green-but-untested
   # until someone pushes; the price is that a title/body edit also starts a run.
+  #
+  # No `paths-ignore` here, unlike `push`: `Test & Lint` is the required status
+  # check on `main`, and a trigger-level filter means a docs-only PR starts no
+  # run, so the check is never reported and the PR waits forever, auto-merge
+  # included (#375, #386 and #393 each needed an admin override). The same
+  # docs-only list is applied instead by the `changes` job below, which skips
+  # every job after it; a job skipped by its `if:` reports success to the check.
   pull_request:
     types: [ opened, synchronize, reopened, edited ]
-    paths-ignore:
-      - '**.md'
-      - 'docs/**'
-      - 'assets/**'
-      - 'LICENSE'
-      - '.gitignore'   # see the note on the push trigger above
   workflow_dispatch:
 
 env:
@@ -47,8 +48,52 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
+  # Decides whether a PR touches anything that can affect the build. The list
+  # mirrors the push trigger's `paths-ignore` above: keep the two in step. On a
+  # PR the checkout is the merge commit, so `HEAD^1..HEAD` is exactly what
+  # merging would change, and a depth-2 fetch is enough to diff it. Push and
+  # workflow_dispatch runs always say `code=true`: `push` is already filtered by
+  # its own `paths-ignore`, and a manual dispatch is a request to build.
+  changes:
+    name: Detect code changes
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7
+        if: github.event_name == 'pull_request'
+        with:
+          fetch-depth: 2
+
+      - name: Diff against the base
+        id: diff
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          files=$(git diff --name-only HEAD^1 HEAD)
+          code=false
+          while IFS= read -r f; do
+            [ -z "$f" ] && continue
+            case "$f" in
+              *.md|docs/*|assets/*|LICENSE|.gitignore) echo "ignored: $f" ;;
+              *) echo "code:    $f"; code=true ;;
+            esac
+          done <<< "$files"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "code=$code"
+
+  # Gated on `!= 'false'` rather than `== 'true'` so it fails *open*: if the
+  # `changes` job breaks, its output is empty and this job still runs. A plain
+  # success gate would skip it instead, and a skipped job reports success to the
+  # required check, so a broken detector would wave every PR through untested.
+  # On a docs-only PR it is skipped, which is what satisfies the check there.
   test:
     name: Test & Lint
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -87,6 +132,11 @@ jobs:
   build:
     name: Build on ${{ matrix.os }}
     needs: test
+    # Explicit because the implicit `success()` gate looks at the whole `needs`
+    # chain, so a failed `changes` job (with `test` run anyway, see above) would
+    # skip this. A docs-only PR skips `test`, so `result` is 'skipped' and so
+    # is this.
+    if: ${{ !cancelled() && needs.test.result == 'success' }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -141,6 +191,7 @@ jobs:
   build-ocio:
     name: OCIO vendored build (${{ matrix.os }})
     needs: test
+    if: ${{ !cancelled() && needs.test.result == 'success' }}   # see `build`
     # On a tag push this job's Release step (softprops/action-gh-release) creates
     # the GitHub Release, which needs write access to repository contents. The
     # repo's default workflow-token permission is read-only, so grant it here
