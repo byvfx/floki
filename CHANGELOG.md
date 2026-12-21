@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **The links in Help ▸ About Floki are centred.** The GitHub · Releases · Docs
+  row sat at the left edge, with a large gap above it.
+
 ## [1.14.0] - 2026-12-05
 
 ### Added
@@ -29,6 +33,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   layer only, and the short label left that to be guessed.
 
 ### Fixed
+- **The vendored OCIO build compiles on current Linux again.** (#365) GCC 13 no
+  longer includes `<cstdint>` transitively, and OCIO 2.4.2's bundled yaml-cpp uses
+  `uint16_t` / `uint32_t` without including it, so the static OCIO build — and the
+  Linux release binary — failed to compile (#364). The Linux vendored build now
+  force-includes `<cstdint>`.
 - **The "Decode-bound" warning no longer blames the decoder for a busy computer.**
   (#350) The figure behind it was measured from job submission to the frame being
   applied, both on the UI thread, so it folded in how long the finished frame had
