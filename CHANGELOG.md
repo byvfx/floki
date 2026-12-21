@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **The links in Help ▸ About Floki are centred.** The GitHub · Releases · Docs
+  row sat at the left edge, with a large gap above it.
+
 ## [1.14.0] - 2026-12-05
 
 ### Added

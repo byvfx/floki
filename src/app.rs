@@ -5520,13 +5520,26 @@ impl ExrApp {
                             .color(secondary),
                     );
                     ui.add_space(6.0);
-                    ui.horizontal_centered(|ui| {
-                        ui.spacing_mut().item_spacing.x = 8.0;
-                        ui.hyperlink_to("GitHub", crate::theme::URL_REPOSITORY);
-                        ui.label("·");
-                        ui.hyperlink_to("Releases", crate::theme::URL_RELEASES);
-                        ui.label("·");
-                        ui.hyperlink_to("Docs", crate::theme::URL_DOCS);
+                    // egui can't centre several widgets on a horizontal main axis
+                    // (`horizontal_centered` centres on the cross axis), so lead the
+                    // row with half the slack, measured from the previous frame.
+                    let width_id = ui.id().with("about_links_width");
+                    let last_width: f32 = ui.data(|d| d.get_temp(width_id)).unwrap_or(0.0);
+                    ui.horizontal(|ui| {
+                        ui.add_space(((ui.available_width() - last_width) / 2.0).max(0.0));
+                        let row = ui.scope(|ui| {
+                            ui.spacing_mut().item_spacing.x = 8.0;
+                            ui.hyperlink_to("GitHub", crate::theme::URL_REPOSITORY);
+                            ui.label("·");
+                            ui.hyperlink_to("Releases", crate::theme::URL_RELEASES);
+                            ui.label("·");
+                            ui.hyperlink_to("Docs", crate::theme::URL_DOCS);
+                        });
+                        let width = row.response.rect.width();
+                        if (width - last_width).abs() > 0.5 {
+                            ui.data_mut(|d| d.insert_temp(width_id, width));
+                            ui.ctx().request_repaint();
+                        }
                     });
                 });
             });
