@@ -87,7 +87,7 @@ criterion = "0.8"       # statistical benchmark harness (benches/)
 windows = { version = "0.62", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
-core-graphics = "0.23"
+core-graphics = "0.25"
 # Per-app GPU memory for the resource monitor (#51): read the wgpu Metal device's
 # currentAllocatedSize / recommendedMaxWorkingSetSize via the MTLDevice protocol.
 # Version matches wgpu-hal's transitive objc2-metal in Cargo.lock.
