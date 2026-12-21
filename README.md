@@ -362,6 +362,21 @@ standalone `floki-ocio` crate that wraps OpenColorIO.
 - **`tools.rs`** — the multi-threaded EXR Header Converter (batch channel renaming via `rayon`) with progress reporting and `RUST_LOG` logging.
 - **`bin/`** — headless helpers: `convert_dir` (batch rename), `inspect_exr`, and `check_types`.
 
+## Acknowledgements
+
+Floki is built and maintained by [Brandon Young](https://github.com/byvfx). Thanks to
+everyone who has taken the time to file a bug, share an EXR that broke something, or
+send a patch:
+
+- [@VedantMadane](https://github.com/VedantMadane) — made the on-device GPU tests skip
+  cleanly when the adapter lacks `FLOAT32_FILTERABLE` instead of failing the run
+  ([#228](https://github.com/byvfx/floki/pull/228)).
+
+Floki also stands on a lot of other people's work — chiefly the pure-Rust
+[`exr`](https://github.com/johannesvollmer/exrs) crate, [`egui`](https://github.com/emilk/egui)
+and [`eframe`](https://github.com/emilk/egui/tree/master/crates/eframe),
+[`wgpu`](https://github.com/gfx-rs/wgpu), and [OpenColorIO](https://opencolorio.org/).
+
 ## License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.

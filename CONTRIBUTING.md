@@ -1,54 +1,104 @@
 # Contributing to Floki
 
-First off, thank you for considering contributing to Floki! It's people like you that make open-source software such a great community.
+Thanks for your interest in Floki.
 
-## Where do I go from here?
+Floki is a single-maintainer project — a tool I built for my own VFX and compositing
+work and released publicly because it might be useful to others. That shapes what I
+can realistically take on, so this document is mostly about setting expectations
+honestly rather than listing rules.
 
-If you've noticed a bug or have a feature request, please make sure to open an issue before submitting a PR. It's best to discuss large changes with the maintainers before spending your time writing code.
+## Pull requests
 
-## Setting up your environment
+**I'm not accepting unsolicited pull requests.**
 
-1. Ensure you have Rust and Cargo installed via [rustup](https://rustup.rs/).
-2. Fork the repository and clone it locally.
-3. Run `cargo build --no-default-features` to ensure the stub build compiles. A plain
-   `cargo build` enables the default `system-ocio` feature and fails without an
-   installed OpenColorIO (and the C++ toolchain that feature's shim and shaderc need).
-4. To work on OCIO (color management), build with it enabled: `cargo ocio-run` for the
-   self-contained vendored build (needs cmake, make or ninja, python, and a C++ toolchain; see the
-   [README](README.md#color-management-opencolorio)).
+This isn't a judgement about code quality. Reviewing a change here means holding the
+GPU render pipeline, the playback memory contract, and a patched `exr` fork in my head
+at the same time, and I can't do that reliably for changes I didn't plan. I'd rather
+say so up front than leave good work sitting in a queue for months.
 
-## Submitting a Pull Request (PR)
+There is one exception: if I've explicitly asked you for a change, or an issue is
+labelled `help wanted` and assigned to you, a PR is welcome and expected.
 
-1. **Create a new branch** for your feature or bugfix (`git checkout -b feature/my-awesome-feature`).
-2. **Make your changes**. Ensure your code is well-commented and clean.
-3. **Run the tests** (`cargo test --all-targets --no-default-features`) to ensure no existing functionality is broken. See [TESTING.md](TESTING.md) for what the suite covers and how to add tests (generate fixtures in a temp dir; keep tests GPU-free).
-4. **Format your code** using `cargo fmt`.
-5. **Lint your code** using `cargo clippy --all-targets --no-default-features` and fix any warnings. A plain `cargo test` or `cargo clippy` enables the default `system-ocio` feature and fails without an installed OpenColorIO.
+## What actually helps
 
-> CI's `Test & Lint` job runs exactly these three, and **blocks the build until they pass** — so run them locally first:
->
-> ```bash
-> cargo fmt --all -- --check
-> cargo clippy --all-targets --no-default-features -- -D warnings
-> cargo test --all-targets --no-default-features
-> ```
->
-> The `--no-default-features` selects the pure-Rust OCIO stub. It matters twice over: the runner has no OpenColorIO installed, so without the flag the gate would not build there — and it means CI lints and tests *that* feature set. Running the commands without it locally checks something CI never does.
-6. **Commit your changes** with clear, descriptive commit messages.
-7. **Push to your fork** and submit a Pull Request.
+Issues. Genuinely — this is where an outside perspective is worth the most to me:
 
-## Code Style Guide
+- **Bug reports**, especially crashes, hangs, and rendering that comes out wrong.
+- **EXR files that break it.** Floki reads output from a lot of renderers, and the ones
+  I don't have access to are exactly the ones that expose bugs. A file that misbehaves
+  is worth more to me than a patch for it.
+- **Feature requests from other VFX/compositing TDs** — how your shop actually reviews
+  frames is information I can't get any other way.
+- **Build failures** on platforms, GPUs, or toolchains I don't run.
 
-- Follow standard Rust formatting guidelines (`cargo fmt` will handle most of this).
-- Keep UI logic decoupled from parsing/processing logic where possible.
-- Avoid introducing unnecessary heavy dependencies. We prefer the pure-Rust ecosystem when working with file formats and rendering.
+The automated suite is blind to a whole class of bug — see [What the test suite can't
+see](#what-the-test-suite-cant-see) below for why an outside report earns its keep here.
 
-## Reporting Bugs
+### Filing a good bug report
 
-When filing a bug report, please include:
-- A clear description of the issue.
-- Your OS and Rust version.
-- Steps to reproduce the bug.
-- If possible, a link to the specific `.exr` file that caused the crash or bug (please ensure you have the right to share the file).
+Please include:
 
-Thanks again for helping make Floki better for everyone!
+- What happened, and what you expected instead.
+- Your OS, GPU, and Rust version (`rustc --version`).
+- Steps to reproduce.
+- The `.exr` file that triggered it, if you're able to share it — please make sure you
+  have the right to. If you can't, `cargo run --release --no-default-features --bin inspect_exr -- <file.exr>` dumps the
+  part / channel / compression layout, which is often enough to diagnose the problem.
+- Log output. Set `RUST_LOG=floki=debug` before launching to get Floki's own traces
+  without the wgpu and eframe noise.
+
+## Building it locally
+
+You don't need to be contributing to want a local build — for debugging a report, or
+for your own fork.
+
+1. Install Rust via [rustup](https://rustup.rs/).
+2. `cargo run --release --no-default-features`. **Always use `--release`**: debug EXR
+   parsing is painfully slow. `--no-default-features` builds the pure-Rust OCIO stub. A
+   plain `cargo run` enables the default `system-ocio` feature and fails unless
+   OpenColorIO is installed. CI's `Test & Lint` job builds the same stub:
+   `cargo fmt --all -- --check`, then `cargo clippy --all-targets --no-default-features -- -D warnings`
+   and `cargo test --all-targets --no-default-features`.
+3. For color management, build with OCIO enabled — `cargo ocio-run` gives you the
+   self-contained vendored build (needs cmake, make or ninja, python, and a C++ toolchain). See
+   the [README](README.md#color-management-opencolorio) for the details.
+
+On Windows, go through `scripts\run-windows.ps1` instead of calling cargo directly — it
+imports `vcvars64` and puts the toolchain on `PATH`, without which the build dies on a
+missing `cmake`. `scripts\run-windows.ps1 test` runs the full CI gate locally.
+
+The architecture tour at the bottom of the [README](README.md#architecture) is the
+fastest way into the codebase.
+
+## What the test suite can't see
+
+Worth knowing if you're forking, debugging, or wondering why a bug report is worth more
+to me than a patch.
+
+Floki's suite is GPU-free by design and runs on a plain CI runner, and the soak harness
+auto-plays and never idles — so a whole class of bug is invisible to both: anything whose
+trigger is *human timing*. The case that made this a rule was
+[#236](https://github.com/byvfx/floki/issues/236), where pausing playback filed the whole
+idle span as one frame time and poisoned the frame-time percentiles for the next 240
+frames. It survived 360 passing tests and a dozen clean soak runs, because no automated
+run ever sits still the way a person does.
+
+So for anything touching playback, caching, or the viewer, **a real interactive session
+is a merge gate here, not a formality.**
+[TESTING.md](TESTING.md#what-the-suite-cant-see) has the rest: what the suite genuinely
+can't reach, what a dogfooding pass looks like, and the two traps that bite when you're
+measuring rather than looking.
+
+This is the part I can't automate away, and it's exactly where an outside report earns
+its keep: if you hit something ugly during real work, you ran a test I can't write.
+
+## Forking
+
+Floki is MIT licensed, so fork it freely and build whatever you need on top. If you
+ship something interesting, I'd like to hear about it — open an issue and tell me.
+
+## Credit
+
+Contributions that landed before this policy are credited in the
+[Acknowledgements](README.md#acknowledgements) section of the README, and that credit
+stands.

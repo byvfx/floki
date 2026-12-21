@@ -116,6 +116,50 @@ Three consequences worth knowing:
   catches a module that stopped compiling; it still does not execute them, and
   GitHub's macOS runners have no device that clears the guard above.
 
+## What the suite can't see
+
+The table above is the whole of it. The suite is GPU-free by design and runs on a
+plain CI runner, so a green run is a narrower claim than it looks like — and the
+soak harness doesn't close the gap, because it auto-plays and never idles.
+Anything whose trigger is *human timing* falls through both nets.
+
+Concretely out of reach:
+
+- **Anything needing a live device.** The on-device tests above skip without a
+  capable GPU, and CI's runner doesn't have one, so on CI they report green
+  having run nothing. The T1 cap arithmetic is *not* in this bucket any more:
+  `tick_budgets` delegates to `tick_budgets_t1(&Sample)` (#288), which the table
+  above covers. What stays out of reach is `tick_budgets` itself, which takes a
+  live memory sample and passes it in.
+- **Anything triggered by a human pause.** #236 is the worked example: pausing
+  playback filed the entire idle span as a single frame time, poisoning p99 and
+  `ft_max` for the next 240 frames. It survived 360 passing tests and a dozen
+  clean soak runs, because no automated run ever sits still the way a person
+  does. (The fix records percentiles only while `PlayState::Playing`.)
+- **Render correctness.** Validated by the build step and a manual
+  `cargo run --release`, per the conventions below.
+
+### Interactive dogfooding is a merge gate
+
+For changes touching playback, caching, or the viewer, a real interactive session
+is a merge gate, not a formality. Load a real sequence and use it the way you'd
+use it on a shot: scrub, pause, sit on a frame, change AOVs mid-play, loop and
+ping-pong the trim, and watch the debug overlay throughout.
+[`docs/playback/soak-checklist.md`](docs/playback/soak-checklist.md) is the formal
+version of that pass, with pass criteria and what to record on failure.
+
+Two traps when you're measuring rather than looking:
+
+- **Check whether the proxy is on before trusting a frame rate.** A proxy-enabled
+  run decodes something much cheaper than a full frame — the number is real, but
+  it isn't the number you think you're reading.
+- **`FLOKI_SOAK_SECS=<n>` drives unattended runs.** After the warm-up it presses
+  Play, plays for n seconds, pauses, holds for 4 seconds so the playhead settles,
+  then exits (`ExrApp::tick_soak_harness`). `scripts\run-windows.ps1 soak -- <file.exr>`
+  captures the logs but does **not** set the variable; set it yourself for an
+  unattended run. Good for catching aborts and leaks. By construction it's useless
+  for anything that needs a human pause.
+
 ## Conventions
 
 - **Generate fixtures in a temp dir** (`tempfile`) the way the existing
