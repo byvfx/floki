@@ -14,8 +14,13 @@ const REFRESH_INTERVAL: Duration = Duration::from_secs(1);
 
 /// Throttled sampler. Holds a `sysinfo::System` and reuses it across refreshes so
 /// we only pay for the memory/process collectors we asked for.
+///
+/// `sys` is `None` when sysinfo can't initialise on this host (an unsupported
+/// platform, or a failed OS query). The system figures then read as zero, which is
+/// what sysinfo < 0.40 reported there: zero free RAM sizes the playback ring small,
+/// the safe direction of the memory contract.
 pub struct ResourceMonitor {
-    sys: sysinfo::System,
+    sys: Option<sysinfo::System>,
     pid: Option<sysinfo::Pid>,
     last: Option<Sample>,
     last_at: Option<Instant>,
@@ -30,7 +35,9 @@ impl Default for ResourceMonitor {
 impl ResourceMonitor {
     pub fn new() -> Self {
         Self {
-            sys: sysinfo::System::new(),
+            sys: sysinfo::System::new()
+                .inspect_err(|e| log::warn!("system memory readout unavailable: {e}"))
+                .ok(),
             pid: sysinfo::get_current_pid().ok(),
             last: None,
             last_at: None,
@@ -56,26 +63,35 @@ impl ResourceMonitor {
     }
 
     fn refresh(&mut self, device: Option<&wgpu::Device>) -> Sample {
-        self.sys.refresh_memory();
+        let (gpu_used, gpu_budget) = gpu_memory(device);
+        let Some(sys) = self.sys.as_mut() else {
+            return Sample {
+                proc_bytes: 0,
+                sys_used: 0,
+                sys_total: 0,
+                gpu_used,
+                gpu_budget,
+            };
+        };
+
+        sys.refresh_memory();
 
         let proc_bytes = self
             .pid
             .map(|pid| {
-                self.sys.refresh_processes_specifics(
+                sys.refresh_processes_specifics(
                     sysinfo::ProcessesToUpdate::Some(&[pid]),
                     false,
                     sysinfo::ProcessRefreshKind::nothing().with_memory(),
                 );
-                self.sys.process(pid).map(|p| p.memory()).unwrap_or(0)
+                sys.process(pid).map(|p| p.memory()).unwrap_or(0)
             })
             .unwrap_or(0);
 
-        let (gpu_used, gpu_budget) = gpu_memory(device);
-
         Sample {
             proc_bytes,
-            sys_used: self.sys.used_memory(),
-            sys_total: self.sys.total_memory(),
+            sys_used: sys.used_memory(),
+            sys_total: sys.total_memory(),
             gpu_used,
             gpu_budget,
         }
@@ -156,8 +172,22 @@ mod tests {
         // constructing the monitor and reading system memory must not panic and must
         // return a non-zero total on any host the tests run on.
         let _monitor = ResourceMonitor::new();
-        let mut sys = sysinfo::System::new();
+        let mut sys = sysinfo::System::new().expect("sysinfo initialises on test hosts");
         sys.refresh_memory();
         assert!(sys.total_memory() > 0, "total memory should be readable");
+    }
+
+    #[test]
+    fn monitor_without_sysinfo_reports_zero_system_memory() {
+        // sysinfo 0.40 can refuse to initialise; the monitor must keep sampling and
+        // report zeros (the old unsupported-platform figures) rather than panic.
+        let mut monitor = ResourceMonitor {
+            sys: None,
+            pid: None,
+            last: None,
+            last_at: None,
+        };
+        let s = monitor.sample(None);
+        assert_eq!((s.proc_bytes, s.sys_used, s.sys_total), (0, 0, 0));
     }
 }
