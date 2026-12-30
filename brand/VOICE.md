@@ -35,7 +35,7 @@ Numerals and units stay literal: `24 fps`, `0.10 / 0.20`, `#40A860`.
 
 ## Examples
 
-About dialog, in full: the mark, `FLOKI · BYVFX`, the version, the line above, `MIT`, and links to the repository, the releases, and the docs.
+About dialog, in full: the mark, `FLOKI · BYVFX`, the version, the line above, `AGPL-3.0-or-later`, and links to the repository, the releases, and the docs.
 
 A download heading names the binary and the platform. It does not welcome the reader.
 

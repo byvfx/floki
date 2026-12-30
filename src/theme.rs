@@ -13,7 +13,7 @@ use egui::Color32;
 pub const TAGLINE: &str =
     "Inspect, compare, and play multi-layer image sequences with color-accurate OCIO viewing.";
 
-pub const LICENSE_NAME: &str = "MIT";
+pub const LICENSE_NAME: &str = "AGPL-3.0-or-later";
 pub const URL_REPOSITORY: &str = "https://github.com/byvfx/floki";
 pub const URL_RELEASES: &str = "https://github.com/byvfx/floki/releases";
 pub const URL_DOCS: &str = "https://byvfx.github.io/floki/";

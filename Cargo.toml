@@ -5,7 +5,7 @@ edition = "2024"
 description = "Inspect, compare, and play multi-layer image sequences with color-accurate OCIO viewing."
 homepage = "https://byvfx.github.io/floki/"
 repository = "https://github.com/byvfx/floki"
-license = "MIT"
+license = "AGPL-3.0-or-later"
 keywords = ["exr", "vfx", "ocio", "viewer", "image-sequence"]
 categories = ["graphics", "multimedia::images", "visualization"]
 # The app binary. Without this, `cargo run` is ambiguous because src/bin/ also has
