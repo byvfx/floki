@@ -3,7 +3,7 @@
 [![Rust](https://img.shields.io/badge/Rust-1.92+-orange.svg)](https://www.rust-lang.org)
 [![egui](https://img.shields.io/badge/GUI-egui-blue)](https://github.com/emilk/egui)
 [![wgpu](https://img.shields.io/badge/wgpu-Native-green.svg)](https://wgpu.rs)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![License: AGPL-3.0-or-later](https://img.shields.io/badge/License-AGPL--3.0--or--later-blue.svg)](LICENSE)
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20Floki-ff5e5b?logo=ko-fi&logoColor=white)](https://ko-fi.com/byvfx)
 
 <picture>
@@ -379,4 +379,13 @@ and [`eframe`](https://github.com/emilk/egui/tree/master/crates/eframe),
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+Copyright (C) Brandon Young.
+
+Licensed under the [GNU Affero General Public License v3.0 or later](LICENSE) (AGPL-3.0-or-later).
+You may use, change and share it, commercially too, provided that whatever you distribute, or run
+for others over a network, with this code in it is released under the same licence, with its source.
+
+Releases made before 2026-12-30 were under the MIT licence, and those copies stay MIT.
+
+Commercial licences, for use in a closed-source product or service, are available: contact
+Brandon Young through [byvfx.com](https://byvfx.com).

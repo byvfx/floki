@@ -94,7 +94,8 @@ its keep: if you hit something ugly during real work, you ran a test I can't wri
 
 ## Forking
 
-Floki is MIT licensed, so fork it freely and build whatever you need on top. If you
+Floki is licensed under the AGPL-3.0-or-later, so fork it freely and build whatever you need on
+top, as long as what you ship or host with it is AGPL too. If you
 ship something interesting, I'd like to hear about it — open an issue and tell me.
 
 ## Credit
