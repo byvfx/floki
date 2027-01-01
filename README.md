@@ -377,6 +377,13 @@ Floki also stands on a lot of other people's work — chiefly the pure-Rust
 and [`eframe`](https://github.com/emilk/egui/tree/master/crates/eframe),
 [`wgpu`](https://github.com/gfx-rs/wgpu), and [OpenColorIO](https://opencolorio.org/).
 
+## Related projects
+
+- [BIF](https://github.com/byvfx/bif) — Assemble and render OpenUSD scenes in Rust.
+- [Comfyless](https://github.com/byvfx/comfyless) — Run ComfyUI workflows on a cloud GPU.
+
+[More experiments and software](https://byvfx.github.io/)
+
 ## License
 
 Copyright (C) Brandon Young.
